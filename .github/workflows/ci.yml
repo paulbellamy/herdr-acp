@@ -84,11 +84,11 @@ jobs:
 
       - name: Install tarball and smoke test
         run: |
+          # Pack from the workspace first: after the cd there is no package.json.
+          TARBALL=$(npm pack --ignore-scripts --pack-destination /tmp | tail -n 1)
           mkdir -p /tmp/herdr-install
           cd /tmp/herdr-install
-          npm pack --ignore-scripts --pack-destination /tmp >/dev/null
-          TARBALL="/tmp/$(node -p "const p=require('./package.json'); p.name+'-'+p.version+'.tgz'")"
           npm init -y >/dev/null
-          npm install --no-audit --no-fund "$TARBALL"
+          npm install --no-audit --no-fund "/tmp/$TARBALL"
           ./node_modules/.bin/herdr-acp --version
           ./node_modules/.bin/herdr-acp --help | head -5
