@@ -5,7 +5,7 @@
 
 import {spawn} from 'node:child_process';
 import {randomBytes, randomUUID} from 'node:crypto';
-import {existsSync, mkdirSync, mkdtempSync, renameSync, rmdirSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {isAbsolute, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -24,7 +24,10 @@ import {ClaudeTranscriptSource, findTranscript} from './sources/claude.ts';
 import {ScreenSource} from './sources/screen.ts';
 import type {OutputSource, SourceContext} from './sources/types.ts';
 
-export const VERSION = '0.3.0';
+// Read the installed package version at runtime so the CLI and ACP agentInfo
+// never drift from package.json (works from src/ and from the built dist/).
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {version: string};
+export const VERSION = pkg.version;
 
 export type Config = {
   kind: string;

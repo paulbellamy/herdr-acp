@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## 0.3.2 — 2026-12-20
+
+Fixes the version string printed by `herdr-acp --version` and reported in ACP `agentInfo`: it is now read from `package.json` at runtime instead of being hardcoded. The 0.3.1 package itself contains the same code as this release apart from the version metadata; its CLI reported 0.3.0.
+
+### Fixed
+- `herdr-acp --version` and ACP `agentInfo.version` now match the installed package version.
+
 ## 0.3.1 — 2026-12-20
 
 Release verification. No runtime changes from 0.3.0.

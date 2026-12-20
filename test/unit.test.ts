@@ -4,6 +4,7 @@ import {mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync} f
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {PassThrough} from 'node:stream';
+import {VERSION} from '../src/agent.ts';
 import {extractResponse, insertions} from '../src/diff.ts';
 import {DEFAULT_FORWARD_ENV, forwardedEnv, forwardEnvList, parseForwardEnv} from '../src/env.ts';
 import {defaultHcBin} from '../src/hc.ts';
@@ -11,6 +12,13 @@ import {Peer, RpcError} from '../src/jsonrpc.ts';
 import {profile} from '../src/kinds.ts';
 import {INLINE_LIMIT, PromptRenderer} from '../src/prompt.ts';
 import {describeTool, entryToUpdates, newTranscriptState} from '../src/sources/claude.ts';
+
+describe('package metadata', () => {
+  test('the CLI version is the package.json version', () => {
+    const pkg = JSON.parse(readFileSync(join(import.meta.dir, '..', 'package.json'), 'utf8'));
+    expect(VERSION).toBe(pkg.version);
+  });
+});
 
 describe('screen diff', () => {
   test('insertions finds what was added between known lines', () => {
