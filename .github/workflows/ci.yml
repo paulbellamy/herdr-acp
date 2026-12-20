@@ -68,7 +68,9 @@ jobs:
 
       - name: Check tarball contents
         run: |
-          npm pack --dry-run --json > /tmp/pack.json
+          # prepack prints build output to stdout, so skip scripts here; the
+          # previous step already ran the build.
+          npm pack --dry-run --json --ignore-scripts > /tmp/pack.json
           node -e '
             const p = require("/tmp/pack.json")[0];
             const paths = p.files.map(f => f.path).sort();
@@ -84,7 +86,9 @@ jobs:
         run: |
           mkdir -p /tmp/herdr-install
           cd /tmp/herdr-install
+          npm pack --ignore-scripts --pack-destination /tmp >/dev/null
+          TARBALL="/tmp/$(node -p "const p=require('./package.json'); p.name+'-'+p.version+'.tgz'")"
           npm init -y >/dev/null
-          npm install --no-audit --no-fund "${{ github.workspace }}"
+          npm install --no-audit --no-fund "$TARBALL"
           ./node_modules/.bin/herdr-acp --version
           ./node_modules/.bin/herdr-acp --help | head -5
