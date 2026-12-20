@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## 0.3.1 — 2026-12-20
+
+Release verification. No runtime changes from 0.3.0.
+
+### Added
+- npm trusted-publishing workflow for tag releases (`.github/workflows/publish.yml`).
+- Release runbook (`RELEASING.md`) and contributor/security docs.
+
 ## 0.3.0 — 2026-12-20
 
 First release targeting the current `hc` (herdr-core) runtime. The old herdr TUI/multiplexer CLI is no longer supported.

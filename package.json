@@ -1,6 +1,6 @@
 {
   "name": "herdr-acp",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "ACP (Agent Client Protocol) server that runs coding agents in herdr-core (hc) terminals.",
   "type": "module",
   "bin": {
