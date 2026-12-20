@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install hc (herdr-core)
+        run: |
+          curl -fsSL https://releases.herdr.dev/core/install.sh -o /tmp/install-hc.sh
+          HC_INSTALL_DIR="$HOME/.local/bin" sh /tmp/install-hc.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/hc" --version
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run check
+
+      - name: Unit tests
+        run: bun test test/unit.test.ts
+
+      - name: End-to-end tests (isolated hc cores + fake agents)
+        env:
+          HC_BIN: ${{ env.HOME }}/.local/bin/hc
+        run: |
+          bun test test/e2e.test.ts
+          bun test test/e2e-claude.test.ts
+          bun test test/e2e-env.test.ts
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build package
+        run: bun run build
+
+      - name: Check tarball contents
+        run: |
+          npm pack --dry-run --json > /tmp/pack.json
+          node -e '
+            const p = require("/tmp/pack.json")[0];
+            const paths = p.files.map(f => f.path).sort();
+            const expected = ["LICENSE", "README.md", "dist/main.js", "dist/watchdog.js", "package.json"];
+            if (JSON.stringify(paths) !== JSON.stringify(expected)) {
+              console.error("unexpected tarball contents", paths);
+              process.exit(1);
+            }
+            console.log("tarball ok", paths.join(", "));
+          '
+
+      - name: Install tarball and smoke test
+        run: |
+          mkdir -p /tmp/herdr-install
+          cd /tmp/herdr-install
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund "${{ github.workspace }}"
+          ./node_modules/.bin/herdr-acp --version
+          ./node_modules/.bin/herdr-acp --help | head -5
