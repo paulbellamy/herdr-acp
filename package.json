@@ -1,0 +1,55 @@
+{
+  "name": "herdr-acp",
+  "version": "0.3.0",
+  "description": "ACP (Agent Client Protocol) server that runs coding agents in herdr-core (hc) terminals.",
+  "type": "module",
+  "bin": {
+    "herdr-acp": "dist/main.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "build": "bun run build.ts",
+    "test": "bun test",
+    "check": "tsc --noEmit",
+    "prepack": "bun run build.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paulbellamy/herdr-acp.git"
+  },
+  "homepage": "https://github.com/paulbellamy/herdr-acp#readme",
+  "bugs": {
+    "url": "https://github.com/paulbellamy/herdr-acp/issues"
+  },
+  "keywords": [
+    "acp",
+    "agent-client-protocol",
+    "herdr",
+    "herdr-core",
+    "hc",
+    "coding-agents",
+    "claude-code",
+    "zed"
+  ],
+  "author": "Paul Bellamy",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@agentclientprotocol/sdk": "2.0.1",
+    "@types/bun": "^1.5.0",
+    "@types/node": "^22.18.0",
+    "bun": "^1.5.0",
+    "typescript": "^5.9.0",
+    "zod": "^4.0.0"
+  }
+}
